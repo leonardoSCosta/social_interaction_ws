@@ -4,8 +4,10 @@ SHELL := /bin/bash
 ROS_DISTRO ?= humble
 ROS_DOMAIN_ID ?= 42
 ROBOT_NAME ?= slinky_pro
-MAP_NAME ?= aws-robomaker-bookstore-world
+MAP_NAME ?= sala_residentes_1-30_09
+# aws-robomaker-bookstore-world
 WORKSPACE_ROOT ?= $(CURDIR)
+LOCALHOST_ON ?= 1
 
 # Argumentos extras para o launch
 SIM_GUI ?= false
@@ -23,9 +25,10 @@ export WORKSPACE_ROOT
 ROS_ENV = source /opt/ros/$(ROS_DISTRO)/setup.bash && \
           if [ -f "$(WORKSPACE_ROOT)/install/setup.bash" ]; then source "$(WORKSPACE_ROOT)/install/setup.bash"; fi && \
           export ROS_DOMAIN_ID=$(ROS_DOMAIN_ID) && \
+          export ROS_LOCALHOST_ONLY=$(LOCALHOST_ON) && \
           export WORKSPACE_ROOT="$(WORKSPACE_ROOT)"
 
-.PHONY: help build clean bringup bringup-sim bringup-real pedestrians rviz nav2_config nav2-config test
+.PHONY: help build clean bringup bringup-sim bringup-real pedestrians rviz nav2_config nav2-config ros_logs test
 
 help: ## Mostra os comandos disponíveis
 	@echo "Comandos disponíveis no workspace (ROS_DOMAIN_ID=$(ROS_DOMAIN_ID), ROBOT_NAME=$(ROBOT_NAME)):"
@@ -51,7 +54,8 @@ bringup-sim: ## Sobe a stack em modo simulação (Gazebo + Nav2) com o mapa conf
 		pedestrians_enable:=$(PEDESTRIANS) \
 		num_pedestrians:=$(NUM_PEDESTRIANS) \
 		pedestrians_seed:=$(PEDESTRIANS_SEED) \
-		gui_rviz_file:="/home/leonardo/Repositorios/social_interaction_ws/src/socialdroids/robot_nav/config/rviz/social_navigation.rviz"
+		gui_rviz_file:="./src/socialdroids/robot_nav/config/rviz/social_navigation.rviz" \
+		enable_top_rgb_camera:=true
 
 pedestrians: ## Spawna pedestres aleatórios no Gazebo em execução (ex: make pedestrians NUM_PEDESTRIANS=5)
 	$(ROS_ENV) && \
@@ -66,7 +70,10 @@ bringup-real: ## Sobe a stack para o robô real (Sensores + Nav2) com o mapa con
 		robot_name:=$(ROBOT_NAME) \
 		map_name:=$(MAP_NAME) \
 		simulation_enable:=false \
-		gui_rviz_enable:=$(LAUNCH_RVIZ)
+		gui_rviz_enable:=$(LAUNCH_RVIZ) \
+		gui_rviz_file:="./src/socialdroids/robot_nav/config/rviz/social_navigation.rviz" \
+		enable_top_rgb_camera:=true \
+		enable_top_lidar:=false
 
 rviz: ## Abre o RViz2 com a configuração de navegação
 	$(ROS_ENV) && \
@@ -75,6 +82,10 @@ rviz: ## Abre o RViz2 com a configuração de navegação
 nav2_config: ## Abre a interface gráfica do nav2_config
 	$(ROS_ENV) && \
 	ros2 run nav2_config gui
+
+ros_logs:
+	$(ROS_ENV) && \
+	ros2 run swri_console swri_console
 
 nav2-config: nav2_config ## Alias para nav2_config
 
