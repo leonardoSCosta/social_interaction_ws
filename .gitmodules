@@ -1,0 +1,60 @@
+[submodule "src/3rd/nav2_config"]
+	path = src/3rd/nav2_config
+	url = https://github.com/sutharsan-311/nav2_config.git
+	branch = main
+[submodule "src/3rd/realsense-ros"]
+	path = src/3rd/realsense-ros
+	url = https://github.com/realsenseai/realsense-ros.git
+	branch = r/4.56.1
+[submodule "src/3rd/sllidar_ros2"]
+	path = src/3rd/sllidar_ros2
+	url = https://github.com/Slamtec/sllidar_ros2.git
+	branch = main
+[submodule "src/3rd/twist_mux"]
+	path = src/3rd/twist_mux
+	url = https://github.com/ros-teleop/twist_mux.git
+	branch = humble
+[submodule "src/phd/nav2_orca_controller"]
+	path = src/phd/nav2_orca_controller
+	url = git@github.com:leonardoSCosta/nav2_orca_controller.git
+	branch = main
+[submodule "src/phd/nav2_proxemic_layer"]
+	path = src/phd/nav2_proxemic_layer
+	url = git@github.com:leonardoSCosta/nav2_proxemic_layer.git
+	branch = main
+[submodule "src/phd/safety_layer"]
+	path = src/phd/safety_layer
+	url = git@github.com:leonardoSCosta/safety_layer.git
+	branch = main
+[submodule "src/phd/social_perception"]
+	path = src/phd/social_perception
+	url = git@github.com:leonardoSCosta/social_perception.git
+	branch = main
+[submodule "src/socialdroids/dynamic_obstacle_detector"]
+	path = src/socialdroids/dynamic_obstacle_detector
+	url = git@github.com:socialdroids/dynamic_obstacle_detector.git
+	branch = master
+[submodule "src/socialdroids/nav2_social_costmap_plugin"]
+	path = src/socialdroids/nav2_social_costmap_plugin
+	url = git@github.com:socialdroids/nav2_social_costmap_plugin.git
+	branch = humble
+[submodule "src/socialdroids/robot_description"]
+	path = src/socialdroids/robot_description
+	url = git@github.com:socialdroids/robot_description.git
+	branch = feat/social_navigation
+[submodule "src/socialdroids/robot_nav"]
+	path = src/socialdroids/robot_nav
+	url = git@github.com:socialdroids/robot_nav.git
+	branch = feat/social_navigation
+[submodule "src/socialdroids/sd_behaviors"]
+	path = src/socialdroids/sd_behaviors
+	url = git@github.com:socialdroids/sd_behaviors.git
+	branch = ros2
+[submodule "src/socialdroids/sd_msgs"]
+	path = src/socialdroids/sd_msgs
+	url = git@github.com:socialdroids/sd_msgs.git
+	branch = main
+[submodule "src/socialdroids/sd-robot-comm-serial"]
+	path = src/socialdroids/sd-robot-comm-serial
+	url = git@github.com:socialdroids/sd-robot-comm-serial.git
+	branch = master
