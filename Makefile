@@ -28,7 +28,7 @@ ROS_ENV = source /opt/ros/$(ROS_DISTRO)/setup.bash && \
           export ROS_LOCALHOST_ONLY=$(LOCALHOST_ON) && \
           export WORKSPACE_ROOT="$(WORKSPACE_ROOT)"
 
-.PHONY: help build clean bringup bringup-sim bringup-real pedestrians rviz nav2_config nav2-config ros_logs test
+.PHONY: help build clean bringup bringup-sim bringup-real pedestrians rviz nav2_config nav2-config ros_logs test record_bag
 
 help: ## Mostra os comandos disponíveis
 	@echo "Comandos disponíveis no workspace (ROS_DOMAIN_ID=$(ROS_DOMAIN_ID), ROBOT_NAME=$(ROBOT_NAME)):"
@@ -94,3 +94,13 @@ test: ## Executa os testes automatizados dos pacotes
 	pytest src/socialdroids/robot_description/tests/test_workspace_paths.py && \
 	pytest src/socialdroids/robot_nav/tests/test_workspace_paths.py src/socialdroids/robot_nav/tests/test_bringup_navigation_launch.py
 
+record_bag:
+	$(ROS_ENV) && \
+	ros2 bag record \
+  	/base_scan_front_filtered \
+  	/odometry/filtered \
+  	/tf /tf_static \
+  	/map /keepout_filter_mask \
+  	/camera_rgb_top/image_raw /camera_rgb_top/camera_info \
+  	/camera/camera/aligned_depth_to_color/image_raw \
+  	/camera/camera/aligned_depth_to_color/camera_info
