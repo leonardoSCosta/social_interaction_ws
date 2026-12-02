@@ -17,7 +17,29 @@ PEDESTRIANS ?= false
 NUM_PEDESTRIANS ?= 4
 PEDESTRIANS_SEED ?= -1
 RVIZ_CONFIG ?= $(WORKSPACE_ROOT)/src/socialdroids/robot_nav/config/rviz/navigation.rviz
+SOCIAL_RVIZ_CONFIG ?= $(WORKSPACE_ROOT)/src/socialdroids/robot_nav/config/rviz/social_navigation.rviz
 NAV_CONFIG ?= $(WORKSPACE_ROOT)/src/socialdroids/robot_nav/config/navigation.yaml
+SOCIAL_PERCEPTION_CONFIG ?= $(WORKSPACE_ROOT)/src/phd/social_perception/config/social_perception.yaml
+PROXEMIC_TUNE_CONFIG ?= $(WORKSPACE_ROOT)/src/phd/social_perception/config/proxemic_tuning_costmap.yaml
+
+# Parametros para os comandos de tuning com bag (make tune_bag / tune_lidar / tune_body / tune_tracker <bag>)
+STAGE ?= all
+BAG_RATE ?= 1.0
+BAG_LOOP ?= true
+ENABLE_LIDAR ?=
+ENABLE_BODY ?=
+PROXEMIC_COSTMAP ?=
+BAG_ARGS ?=
+
+TUNE_GOALS := tune_bag tune_lidar tune_body tune_tracker
+ifneq ($(filter $(firstword $(MAKECMDGOALS)),$(TUNE_GOALS)),)
+  TUNE_BAG_ARGS := $(wordlist 2,$(words $(MAKECMDGOALS)),$(MAKECMDGOALS))
+  ifneq ($(TUNE_BAG_ARGS),)
+    .PHONY: $(TUNE_BAG_ARGS)
+    $(eval $(TUNE_BAG_ARGS):;@:)
+  endif
+endif
+BAG ?= $(firstword $(TUNE_BAG_ARGS))
 
 export ROS_DOMAIN_ID
 export WORKSPACE_ROOT
@@ -28,7 +50,7 @@ ROS_ENV = source /opt/ros/$(ROS_DISTRO)/setup.bash && \
           export ROS_LOCALHOST_ONLY=$(LOCALHOST_ON) && \
           export WORKSPACE_ROOT="$(WORKSPACE_ROOT)"
 
-.PHONY: help build clean bringup bringup-sim bringup-real pedestrians rviz nav2_config nav2-config ros_logs test record_bag
+.PHONY: help build clean bringup bringup-sim bringup-real pedestrians rviz nav2_config nav2-config ros_logs test record_bag tune_bag tune_lidar tune_body tune_tracker
 
 help: ## Mostra os comandos disponíveis
 	@echo "Comandos disponíveis no workspace (ROS_DOMAIN_ID=$(ROS_DOMAIN_ID), ROBOT_NAME=$(ROBOT_NAME)):"
@@ -94,7 +116,7 @@ test: ## Executa os testes automatizados dos pacotes
 	pytest src/socialdroids/robot_description/tests/test_workspace_paths.py && \
 	pytest src/socialdroids/robot_nav/tests/test_workspace_paths.py src/socialdroids/robot_nav/tests/test_bringup_navigation_launch.py
 
-record_bag:
+record_bag: ## Grava os topicos de sensores, TF e mapa necessarios para o tuning offline
 	$(ROS_ENV) && \
 	ros2 bag record \
   	/base_scan_front_filtered \
@@ -104,3 +126,37 @@ record_bag:
   	/camera_rgb_top/image_raw /camera_rgb_top/camera_info \
   	/camera/camera/aligned_depth_to_color/image_raw \
   	/camera/camera/aligned_depth_to_color/camera_info
+
+define RUN_TUNE_STAGE
+	@if [ -z "$(BAG)" ]; then \
+		echo "Erro: informe o caminho da bag."; \
+		echo "Uso:  make $@ <caminho_da_bag> [BAG_RATE=1.0] [BAG_LOOP=true]"; \
+		exit 1; \
+	fi
+	$(ROS_ENV) && \
+	python3 "$(WORKSPACE_ROOT)/src/phd/social_perception/scripts/tune_bag_runner.py" \
+		--bag "$(BAG)" \
+		--stage "$(1)" \
+		--rviz-config "$(SOCIAL_RVIZ_CONFIG)" \
+		--params-file "$(SOCIAL_PERCEPTION_CONFIG)" \
+		--proxemic-params-file "$(PROXEMIC_TUNE_CONFIG)" \
+		--rate "$(BAG_RATE)" \
+		--loop "$(BAG_LOOP)" \
+		--enable-rviz "$(LAUNCH_RVIZ)" \
+		--enable-lidar "$(ENABLE_LIDAR)" \
+		--enable-body "$(ENABLE_BODY)" \
+		--enable-proxemic-costmap "$(PROXEMIC_COSTMAP)" \
+		--bag-args "$(BAG_ARGS)"
+endef
+
+tune_lidar: ## Valida isoladamente a Etapa 1 (apenas lidar_leg_detector_node + RViz + bag)
+	$(call RUN_TUNE_STAGE,lidar)
+
+tune_body: ## Valida isoladamente a Etapa 2 (apenas body_detector_2d_node + RViz + bag)
+	$(call RUN_TUNE_STAGE,body)
+
+tune_tracker: ## Valida a Etapa 3 (fusao LiDAR + Camera + pedestrian_tracker_node + RViz + bag)
+	$(call RUN_TUNE_STAGE,tracker)
+
+tune_bag: ## Valida o pipeline completo (Percepcao Social + Costmap Proxemico + RViz + bag; aceita STAGE=lidar|body|tracker|all)
+	$(call RUN_TUNE_STAGE,$(STAGE))

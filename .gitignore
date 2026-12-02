@@ -15,3 +15,4 @@ src/phd/pedestrian_sim/
 src/phd/social_interfaces/
 src/socialdroids/robot_data/
 
+rosbag2*
