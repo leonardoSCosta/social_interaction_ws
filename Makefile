@@ -50,7 +50,7 @@ ROS_ENV = source /opt/ros/$(ROS_DISTRO)/setup.bash && \
           export ROS_LOCALHOST_ONLY=$(LOCALHOST_ON) && \
           export WORKSPACE_ROOT="$(WORKSPACE_ROOT)"
 
-.PHONY: help build clean bringup bringup-sim bringup-real pedestrians rviz nav2_config nav2-config ros_logs test record_bag tune_bag tune_lidar tune_body tune_tracker
+.PHONY: help build clean bringup bringup-sim bringup-real pedestrians rviz nav2_config nav2-config ros_logs test record_bag tune_bag tune_lidar tune_body tune_tracker show_people plotjuggler
 
 help: ## Mostra os comandos disponíveis
 	@echo "Comandos disponíveis no workspace (ROS_DOMAIN_ID=$(ROS_DOMAIN_ID), ROBOT_NAME=$(ROBOT_NAME)):"
@@ -160,3 +160,11 @@ tune_tracker: ## Valida a Etapa 3 (fusao LiDAR + Camera + pedestrian_tracker_nod
 
 tune_bag: ## Valida o pipeline completo (Percepcao Social + Costmap Proxemico + RViz + bag; aceita STAGE=lidar|body|tracker|all)
 	$(call RUN_TUNE_STAGE,$(STAGE))
+
+plotjuggler:
+	$(ROS_ENV) && \
+		ros2 run plotjuggler plotjuggler
+
+show_people:
+	$(ROS_ENV) && \
+		ros2 topic echo /people --csv > people_log.csv
