@@ -16,3 +16,4 @@ src/phd/social_interfaces/
 src/socialdroids/robot_data/
 
 rosbag2*
+*.csv
