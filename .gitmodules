@@ -58,3 +58,6 @@
 	path = src/socialdroids/sd-robot-comm-serial
 	url = git@github.com:socialdroids/sd-robot-comm-serial.git
 	branch = master
+[submodule "src/phd/social_mppi_critics"]
+	path = src/phd/social_mppi_critics
+	url = git@github.com:leonardoSCosta/social_mppi_critics.git
