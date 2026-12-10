@@ -17,3 +17,5 @@ src/socialdroids/robot_data/
 
 rosbag2*
 *.csv
+validate_yolo_ort
+onnxruntime-linux-x64-1.19.0
