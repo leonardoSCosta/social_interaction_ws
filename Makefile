@@ -128,17 +128,17 @@ record_bag: ## Grava os topicos de sensores, TF e mapa necessarios para o tuning
   	/camera/camera/aligned_depth_to_color/camera_info
 
 record_nav_bag: ## Grava os topicos de sensores, TF e mapa necessarios para o tuning offline
-       $(ROS_ENV) && \
-       ros2 bag record \
-       /base_scan_front_filtered \
-       /odometry/filtered \
-       /tf /tf_static \
-       /map /keepout_filter_mask \
-       /camera_rgb_top/image_raw /camera_rgb_top/camera_info \
-       /local_costmap/costmap /local_costmap/costmap_updates \
-               /local_costmap/published_footprint /controller_server/social_momentum_markers /trajectories \
-               /social_perception/lidar_markers /social_perception/markers /social_perception/body_markers \
-               /social_perception/lock_markers /recovery/trajectory /camera/camera/color/image_raw
+	$(ROS_ENV) && \
+  ros2 bag record \
+  /base_scan_front_filtered \
+  /odometry/filtered \
+  /tf /tf_static \
+  /map /keepout_filter_mask \
+  /camera_rgb_top/image_raw /camera_rgb_top/camera_info \
+  /local_costmap/costmap /local_costmap/costmap_updates \
+          /local_costmap/published_footprint /controller_server/social_momentum_markers /trajectories \
+          /social_perception/lidar_markers /social_perception/markers /social_perception/body_markers \
+          /social_perception/lock_markers /recovery/trajectory /camera/camera/color/image_raw
 
 define RUN_TUNE_STAGE
 	@if [ -z "$(BAG)" ]; then \
@@ -183,9 +183,9 @@ show_people:
 		ros2 topic echo /people --csv > people_log.csv
 
 update_amcl:
-       $(ROS_ENV) && \
-               ros2 service call /request_nomotion_update std_srvs/srv/Empty
+	$(ROS_ENV) && \
+	ros2 service call /request_nomotion_update std_srvs/srv/Empty
 
 calibrate_cam:
-       $(ROS_ENV) && \
-               ros2 run camera_calibration cameracalibrator --size 10x7 --square 0.025 --ros-args -r image:=/camera_rgb_top/image_raw -r camera:=/camera_rgb_top
+	$(ROS_ENV) && \
+	ros2 run camera_calibration cameracalibrator --size 10x7 --square 0.025 --ros-args -r image:=/camera_rgb_top/image_raw -r camera:=/camera_rgb_top
