@@ -50,7 +50,7 @@ ROS_ENV = source /opt/ros/$(ROS_DISTRO)/setup.bash && \
           export ROS_LOCALHOST_ONLY=$(LOCALHOST_ON) && \
           export WORKSPACE_ROOT="$(WORKSPACE_ROOT)"
 
-.PHONY: help build clean bringup bringup-sim bringup-real pedestrians rviz nav2_config nav2-config ros_logs test record_bag tune_bag tune_lidar tune_body tune_tracker show_people plotjuggler
+.PHONY: help build clean bringup bringup-sim bringup-real pedestrians rviz nav2_config nav2-config ros_logs test record_bag record_nav_bag tune_bag tune_lidar tune_body tune_tracker show_people plotjuggler update_amcl calibrate_cam
 
 help: ## Mostra os comandos disponíveis
 	@echo "Comandos disponíveis no workspace (ROS_DOMAIN_ID=$(ROS_DOMAIN_ID), ROBOT_NAME=$(ROBOT_NAME)):"
@@ -127,6 +127,19 @@ record_bag: ## Grava os topicos de sensores, TF e mapa necessarios para o tuning
   	/camera/camera/aligned_depth_to_color/image_raw \
   	/camera/camera/aligned_depth_to_color/camera_info
 
+record_nav_bag: ## Grava os topicos de sensores, TF e mapa necessarios para o tuning offline
+       $(ROS_ENV) && \
+       ros2 bag record \
+       /base_scan_front_filtered \
+       /odometry/filtered \
+       /tf /tf_static \
+       /map /keepout_filter_mask \
+       /camera_rgb_top/image_raw /camera_rgb_top/camera_info \
+       /local_costmap/costmap /local_costmap/costmap_updates \
+               /local_costmap/published_footprint /controller_server/social_momentum_markers /trajectories \
+               /social_perception/lidar_markers /social_perception/markers /social_perception/body_markers \
+               /social_perception/lock_markers /recovery/trajectory /camera/camera/color/image_raw
+
 define RUN_TUNE_STAGE
 	@if [ -z "$(BAG)" ]; then \
 		echo "Erro: informe o caminho da bag."; \
@@ -168,3 +181,11 @@ plotjuggler:
 show_people:
 	$(ROS_ENV) && \
 		ros2 topic echo /people --csv > people_log.csv
+
+update_amcl:
+       $(ROS_ENV) && \
+               ros2 service call /request_nomotion_update std_srvs/srv/Empty
+
+calibrate_cam:
+       $(ROS_ENV) && \
+               ros2 run camera_calibration cameracalibrator --size 10x7 --square 0.025 --ros-args -r image:=/camera_rgb_top/image_raw -r camera:=/camera_rgb_top
