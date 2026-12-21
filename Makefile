@@ -30,6 +30,7 @@ ENABLE_LIDAR ?=
 ENABLE_BODY ?=
 PROXEMIC_COSTMAP ?=
 BAG_ARGS ?=
+ANNOTATOR_PORT ?= 8765
 
 TUNE_GOALS := tune_bag tune_lidar tune_body tune_tracker
 ifneq ($(filter $(firstword $(MAKECMDGOALS)),$(TUNE_GOALS)),)
@@ -50,7 +51,7 @@ ROS_ENV = source /opt/ros/$(ROS_DISTRO)/setup.bash && \
           export ROS_LOCALHOST_ONLY=$(LOCALHOST_ON) && \
           export WORKSPACE_ROOT="$(WORKSPACE_ROOT)"
 
-.PHONY: help build clean bringup bringup-sim bringup-real pedestrians rviz nav2_config nav2-config ros_logs test record_bag record_nav_bag tune_bag tune_lidar tune_body tune_tracker show_people plotjuggler update_amcl calibrate_cam compile_sounds
+.PHONY: help build clean bringup bringup-sim bringup-real pedestrians rviz nav2_config nav2-config ros_logs test record_bag record_nav_bag tune_bag tune_lidar tune_body tune_tracker show_people plotjuggler update_amcl calibrate_cam compile_sounds annotate_map
 
 help: ## Mostra os comandos disponíveis
 	@echo "Comandos disponíveis no workspace (ROS_DOMAIN_ID=$(ROS_DOMAIN_ID), ROBOT_NAME=$(ROBOT_NAME)):"
@@ -195,3 +196,10 @@ compile_sounds: ## Compila os scripts .sonic-pi de social_interfaces em arquivos
 		--src-dir "$(WORKSPACE_ROOT)/src/phd/social_interfaces/sounds/src" \
 		--out-dir "$(WORKSPACE_ROOT)/src/phd/social_interfaces/sounds/compiled" \
 		--format "$(or $(SOUND_FORMAT),wav)"
+
+annotate_map: ## Abre o Editor Web de Mapa Semantico (aceita MAP_NAME=... ANNOTATOR_PORT=8765)
+	@PY_BIN=$$(python3 -c "import flask, PIL, yaml" 2>/dev/null && echo python3 || echo /usr/bin/python3); \
+	"$$PY_BIN" "$(WORKSPACE_ROOT)/src/phd/social_perception/scripts/semantic_map_annotator.py" \
+		--workspace-root "$(WORKSPACE_ROOT)" \
+		--map-name "$(MAP_NAME)" \
+		--port "$(ANNOTATOR_PORT)"
