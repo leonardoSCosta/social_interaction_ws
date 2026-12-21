@@ -50,7 +50,7 @@ ROS_ENV = source /opt/ros/$(ROS_DISTRO)/setup.bash && \
           export ROS_LOCALHOST_ONLY=$(LOCALHOST_ON) && \
           export WORKSPACE_ROOT="$(WORKSPACE_ROOT)"
 
-.PHONY: help build clean bringup bringup-sim bringup-real pedestrians rviz nav2_config nav2-config ros_logs test record_bag record_nav_bag tune_bag tune_lidar tune_body tune_tracker show_people plotjuggler update_amcl calibrate_cam
+.PHONY: help build clean bringup bringup-sim bringup-real pedestrians rviz nav2_config nav2-config ros_logs test record_bag record_nav_bag tune_bag tune_lidar tune_body tune_tracker show_people plotjuggler update_amcl calibrate_cam compile_sounds
 
 help: ## Mostra os comandos disponíveis
 	@echo "Comandos disponíveis no workspace (ROS_DOMAIN_ID=$(ROS_DOMAIN_ID), ROBOT_NAME=$(ROBOT_NAME)):"
@@ -189,3 +189,9 @@ update_amcl:
 calibrate_cam:
 	$(ROS_ENV) && \
 	ros2 run camera_calibration cameracalibrator --size 10x7 --square 0.025 --ros-args -r image:=/camera_rgb_top/image_raw -r camera:=/camera_rgb_top
+
+compile_sounds: ## Compila os scripts .sonic-pi de social_interfaces em arquivos .wav (aceita SOUND_FORMAT=wav|mp3)
+	python3 "$(WORKSPACE_ROOT)/src/phd/social_interfaces/scripts/compile_sonic_pi.py" \
+		--src-dir "$(WORKSPACE_ROOT)/src/phd/social_interfaces/sounds/src" \
+		--out-dir "$(WORKSPACE_ROOT)/src/phd/social_interfaces/sounds/compiled" \
+		--format "$(or $(SOUND_FORMAT),wav)"

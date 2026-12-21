@@ -61,3 +61,9 @@
 [submodule "src/phd/social_mppi_critics"]
 	path = src/phd/social_mppi_critics
 	url = git@github.com:leonardoSCosta/social_mppi_critics.git
+[submodule "src/phd/social_interfaces"]
+	path = src/phd/social_interfaces
+	url = git@github.com:leonardoSCosta/social_interfaces.git
+[submodule "src/phd/social_signs_msgs"]
+	path = src/phd/social_signs_msgs
+	url = git@github.com:leonardoSCosta/social_signs_msgs.git
